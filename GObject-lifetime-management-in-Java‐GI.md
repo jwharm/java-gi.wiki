@@ -99,6 +99,20 @@ In situations when the ownership is transferred (`transfer-ownership="full"`), t
 
 Likewise, in a callback method, a call to `g_object_ref` is inserted before a GObject is returned with `transfer-ownership="full"`.
 
+The reason Java-GI maintains a reference, even when the ownership has been transferred, is because the object can still be used in Java code. If it was removed from the cache, and the native function immediately calls `unref` and destroys the object, the Java program could end up with a null pointer:
+
+```java
+var object = ...;    // my GObject instance
+doSomething(object); // transfers ownership, calls unref(), and now the instance is disposed
+object.method();     // critical error: object is NULL in native memory
+```
+
+The extra `ref` call by Java-GI prevents the native object from being disposed in this scenario.
+
+### Floating references
+
+Floating references are a C convenience API, and are documented [here](https://docs.gtk.org/gobject/floating-refs.html). All classes derived from `GInitiallyUnowned` (notably `GtkWidget`) have floating references, but there are a few others (including GVariant). They are considered highly problematic for language bindings, so bindings are advised to immediately "sink" floating references when they are created. Java-GI therefore calls `refSink()` on all new objects in the InstanceCache when they are known to initially have a floating reference. The `refSink()` call "sinks" the floating reference, changing it into a regular reference.
+
 ### Limitations
 
 * Toggle references only work in the context of one language binding. An application cannot use the same GObject instance with multiple language bindings that use toggle references.
