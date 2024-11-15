@@ -111,7 +111,7 @@ The extra `ref` call by Java-GI prevents the native object from being disposed i
 
 ### Floating references
 
-Floating references are a C convenience API, and are documented [here](https://docs.gtk.org/gobject/floating-refs.html). All classes derived from `GInitiallyUnowned` (notably `GtkWidget`) have floating references, but there are a few others (including GVariant). They are considered highly problematic for language bindings, so bindings are advised to immediately "sink" floating references when they are created. Java-GI therefore calls `refSink()` on all new objects in the InstanceCache when they are known to initially have a floating reference. The `refSink()` call "sinks" the floating reference, changing it into a regular reference.
+Floating references are a C convenience API, and are documented [here](https://docs.gtk.org/gobject/floating-refs.html). All classes derived from GInitiallyUnowned (notably GtkWidget) have floating references, but there are a few others (including GVariant). They are considered highly problematic for language bindings, so bindings are advised to immediately "sink" floating references when they are created. Java-GI therefore calls `refSink()` on all new objects in the InstanceCache when they are known to initially have a floating reference. The `refSink()` call "sinks" the floating reference, changing it into a regular reference.
 
 ### Limitations
 
